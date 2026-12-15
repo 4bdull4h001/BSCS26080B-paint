@@ -2,7 +2,7 @@
 #define PICTURE_H
 
 struct Picture {
-    unsigned char pic[1000][1000][3];
+    unsigned char pic[1080][1920][3];
     int W;
     int H;
 };
@@ -12,19 +12,19 @@ struct Picture {
 
 Must implement the following functions. Use your own judgement for deciding arguments and or return type
 
-stretch
-scale
-crop
-border
-frame
+stretch//
+scale//
+crop//
+border\\
+frame\\
 mirror
-text
+text\\
 shape
-rectangle
-circle
-triangle
-arc
-line
+rectangle//
+circle//
+triangle//
+arc//
+line//
 read_number
 tint
 grey
