@@ -3,8 +3,6 @@
 #include <iostream>
 #include <raylib.h>
 #include <vector>
-#include <cmath>
-#include <cstdlib>
 using namespace std;
 
 Picture img;
@@ -30,6 +28,7 @@ void copy_picture(Picture &source, Picture &destination)
         y++;
     }
 }
+/////////////////////////////////////////////////////////////////////////////////////
 
 void grey(Picture &p)
 {
@@ -48,6 +47,7 @@ void grey(Picture &p)
         y++;
     }
 }
+/////////////////////////////////////////////////////////////////////////////////////
 
 void red(Picture &p)
 {
@@ -66,6 +66,7 @@ void red(Picture &p)
         y++;
     }
 }
+/////////////////////////////////////////////////////////////////////////////////////
 
 bool stretch_menu_open = false;
 bool scale_menu_open = false;
@@ -89,18 +90,6 @@ unsigned char frame_r = 0, frame_g = 0, frame_b = 0;
 bool text_mode = false;
 bool text_input_active = false;
 
-bool shape_menu_open = false;
-int selected_shape = 0;
-
-bool drawing_shape = false;
-
-int shape_start_x = 0;
-int shape_start_y = 0;
-int shape_end_x = 0;
-int shape_end_y = 0;
-
-Picture shape_backup;
-
 char canvas_text[200] = "";
 int text_x = 0;
 int text_y = 0;
@@ -115,11 +104,6 @@ int original_h = 0;
 double zoom_level = 1.0;
 bool zoom_backup_saved = false;
 
-
-// --------------------------------------------------
-// PIXEL FUNCTIONS
-// --------------------------------------------------
-
 void clear_zoom_backup() {
 
     original_canvas.clear();
@@ -130,6 +114,7 @@ void clear_zoom_backup() {
     zoom_level = 1.0;
     zoom_backup_saved = false;
 }
+/////////////////////////////////////////////////////////////////////////////////////
 
 void set_pixel(Picture &screen, int x, int y,
                unsigned char r,
@@ -144,6 +129,7 @@ void set_pixel(Picture &screen, int x, int y,
         screen.pic[y][x][2] = b;
     }
 }
+/////////////////////////////////////////////////////////////////////////////////////
 
 void put_pixel(int x, int y,
                unsigned char r,
@@ -152,235 +138,7 @@ void put_pixel(int x, int y,
 
     set_pixel(img, x, y, r, g, b);
 }
-
-
-// --------------------------------------------------
-// LINE
-// --------------------------------------------------
-
-void line(Picture &screen,
-          int x1, int y1,
-          int x2, int y2,
-          unsigned char red,
-          unsigned char green,
-          unsigned char blue) {
-
-    int dx = abs(x2 - x1);
-    int dy = abs(y2 - y1);
-
-    int sx = (x1 < x2) ? 1 : -1;
-    int sy = (y1 < y2) ? 1 : -1;
-
-    int error = dx - dy;
-
-    while (true) {
-
-        set_pixel(screen, x1, y1,
-                  red, green, blue);
-
-        if (x1 == x2 && y1 == y2) {
-            break;
-        }
-
-        int e2 = 2 * error;
-
-        if (e2 > -dy) {
-            error -= dy;
-            x1 += sx;
-        }
-
-        if (e2 < dx) {
-            error += dx;
-            y1 += sy;
-        }
-    }
-}
-
-
-// --------------------------------------------------
-// RECTANGLE
-// --------------------------------------------------
-
-void rectangle(Picture &screen,
-               int x1, int y1,
-               int x2, int y2,
-               unsigned char red,
-               unsigned char green,
-               unsigned char blue) {
-
-    if (x1 > x2) {
-        int temp = x1;
-        x1 = x2;
-        x2 = temp;
-    }
-
-    if (y1 > y2) {
-        int temp = y1;
-        y1 = y2;
-        y2 = temp;
-    }
-
-    line(screen, x1, y1, x2, y1, red, green, blue);
-    line(screen, x1, y2, x2, y2, red, green, blue);
-    line(screen, x1, y1, x1, y2, red, green, blue);
-    line(screen, x2, y1, x2, y2, red, green, blue);
-}
-
-
-// --------------------------------------------------
-// CIRCLE
-// --------------------------------------------------
-
-void draw_circle(Picture &screen,
-                 int x1, int y1,
-                 int x2, int y2,
-                 unsigned char red,
-                 unsigned char green,
-                 unsigned char blue) {
-
-    int left = x1;
-    int right = x2;
-    int top = y1;
-    int bottom = y2;
-
-    if (left > right) {
-        int temp = left;
-        left = right;
-        right = temp;
-    }
-
-    if (top > bottom) {
-        int temp = top;
-        top = bottom;
-        bottom = temp;
-    }
-
-    double rx = (right - left) / 2.0;
-    double ry = (bottom - top) / 2.0;
-
-    if (rx == 0 || ry == 0) {
-        line(screen, x1, y1, x2, y2,
-             red, green, blue);
-        return;
-    }
-
-    double cx = (left + right) / 2.0;
-    double cy = (top + bottom) / 2.0;
-
-    int angle = 0;
-
-    while (angle <= 360) {
-
-        double rad = angle * 3.141592653589793 / 180.0;
-
-        int x = (int)(cx + rx * cos(rad));
-        int y = (int)(cy + ry * sin(rad));
-
-        set_pixel(screen, x, y,
-                  red, green, blue);
-
-        angle++;
-    }
-}
-
-
-// --------------------------------------------------
-// TRIANGLE
-// --------------------------------------------------
-
-void triangle(Picture &screen,
-              int x1, int y1,
-              int x2, int y2,
-              unsigned char red,
-              unsigned char green,
-              unsigned char blue) {
-
-    int left = x1;
-    int right = x2;
-    int top = y1;
-    int bottom = y2;
-
-    if (left > right) {
-        int temp = left;
-        left = right;
-        right = temp;
-    }
-
-    if (top > bottom) {
-        int temp = top;
-        top = bottom;
-        bottom = temp;
-    }
-
-    int middle = (left + right) / 2;
-
-    line(screen, middle, top,
-         left, bottom, red, green, blue);
-
-    line(screen, left, bottom,
-         right, bottom, red, green, blue);
-
-    line(screen, right, bottom,
-         middle, top, red, green, blue);
-}
-
-
-// --------------------------------------------------
-// ARC
-// --------------------------------------------------
-
-void arc(Picture &screen,
-         int x1, int y1,
-         int x2, int y2,
-         unsigned char red,
-         unsigned char green,
-         unsigned char blue) {
-
-    int left = x1;
-    int right = x2;
-    int top = y1;
-    int bottom = y2;
-
-    if (left > right) {
-        int temp = left;
-        left = right;
-        right = temp;
-    }
-
-    if (top > bottom) {
-        int temp = top;
-        top = bottom;
-        bottom = temp;
-    }
-
-    double rx = (right - left) / 2.0;
-    double ry = (bottom - top) / 2.0;
-
-    if (rx <= 0 || ry <= 0) return;
-
-    double cx = (left + right) / 2.0;
-    double cy = (top + bottom) / 2.0;
-
-    int angle = 0;
-
-    while (angle <= 180) {
-
-        double rad = angle * 3.141592653589793 / 180.0;
-
-        int x = (int)(cx + rx * cos(rad));
-        int y = (int)(cy - ry * sin(rad));
-
-        set_pixel(screen, x, y,
-                  red, green, blue);
-
-        angle++;
-    }
-}
-
-
-// --------------------------------------------------
-// COLOR BOX
-// --------------------------------------------------
+/////////////////////////////////////////////////////////////////////////////////////
 
 void color_box(int start_x, int start_y,
                int end_x, int end_y,
@@ -409,11 +167,7 @@ void color_box(int start_x, int start_y,
         y++;
     }
 }
-
-
-// --------------------------------------------------
-// LABEL
-// --------------------------------------------------
+/////////////////////////////////////////////////////////////////////////////////////
 
 void draw_label(Picture &screen,
                 int width, int height,
@@ -466,17 +220,12 @@ void draw_label(Picture &screen,
 
     UnloadImage(label);
 }
-
-
-// --------------------------------------------------
-// TOOLBAR
-// --------------------------------------------------
+/////////////////////////////////////////////////////////////////////////////////////
 
 void draw_toolbar() {
 
     color_box(0, 0, img.W, 70, 211, 211, 211);
 
-    // COLORS
     color_box(0, 0, 50, 35, 0, 0, 0);
     color_box(50, 0, 100, 35, 0, 255, 0);
     color_box(100, 0, 150, 35, 0, 0, 255);
@@ -503,14 +252,9 @@ void draw_toolbar() {
     draw_label(img, 150, 35, LIGHTGRAY, "TEXT",
                5, 8, 16, BLACK, 750, 0, r, c);
 
-    draw_label(img, 100, 35, LIGHTGRAY, "SHAPE",
-               10, 8, 16, BLACK, 900, 0, r, c);
-  draw_label(img, 100, 35, LIGHTGRAY, "FILTER",
+    draw_label(img, 100, 35, LIGHTGRAY, "FILTER",
                10, 8, 16, BLACK, 900, 30, r, c);
 
-
-    // FILTERS MENU
-    // FILTERS MENU
     if (filters_menu_open) {
 
         draw_label(img, 100, 30, LIGHTGRAY, "TINT",
@@ -523,8 +267,6 @@ void draw_toolbar() {
                    25, 6, 16, BLACK, 900, 125, r, c);
     }
 
-
-    // STRETCH MENU
     if (stretch_menu_open) {
 
         draw_label(img, 100, 35, LIGHTGRAY, "1:1",
@@ -540,8 +282,6 @@ void draw_toolbar() {
                    25, 10, 20, BLACK, 300, 35, r, c);
     }
 
-
-    // SCALE MENU
     if (scale_menu_open) {
 
         draw_label(img, 100, 35, LIGHTGRAY, "+",
@@ -551,8 +291,6 @@ void draw_toolbar() {
                    25, 5, 30, BLACK, 100, 35, r, c);
     }
 
-
-    // CROP MENU
     if (crop_menu_open) {
 
         draw_label(img, 100, 35, LIGHTGRAY, "LEFT",
@@ -568,8 +306,6 @@ void draw_toolbar() {
                    25, 10, 20, BLACK, 300, 35, r, c);
     }
 
-
-    // BORDER / FRAME MENU
     if (border_frame_menu_open) {
 
         draw_label(img, 200, 35, LIGHTGRAY, "BORDER",
@@ -579,34 +315,8 @@ void draw_toolbar() {
                    65, 8, 20, BLACK, 200, 35, r, c);
     }
 
-
-    // SHAPE MENU
-    if (shape_menu_open) {
-
-        draw_label(img, 100, 35, LIGHTGRAY, "BRUSH",
-                   15, 8, 18, BLACK, 0, 35, r, c);
-
-        draw_label(img, 150, 35, LIGHTGRAY, "RECTANGLE",
-                   10, 8, 18, BLACK, 100, 35, r, c);
-
-        draw_label(img, 150, 35, LIGHTGRAY, "CIRCLE",
-                   25, 8, 18, BLACK, 250, 35, r, c);
-
-        draw_label(img, 150, 35, LIGHTGRAY, "TRIANGLE",
-                   10, 8, 18, BLACK, 400, 35, r, c);
-
-        draw_label(img, 150, 35, LIGHTGRAY, "ARC",
-                   35, 8, 18, BLACK, 550, 35, r, c);
-
-        draw_label(img, 150, 35, LIGHTGRAY, "LINE",
-                   35, 8, 18, BLACK, 700, 35, r, c);
-    }
 }
-
-
-// --------------------------------------------------
-// RESIZE FUNCTIONS
-// --------------------------------------------------
+/////////////////////////////////////////////////////////////////////////////////////
 
 void fill_new_area(int old_w, int old_h) {
 
@@ -628,6 +338,7 @@ void fill_new_area(int old_w, int old_h) {
         y++;
     }
 }
+/////////////////////////////////////////////////////////////////////////////////////
 
 void change_font(int i, int &width, int &height) {
 
@@ -648,11 +359,7 @@ void change_font(int i, int &width, int &height) {
         height = 800;
     }
 }
-
-
-// --------------------------------------------------
-// FRAME BACKUP
-// --------------------------------------------------
+/////////////////////////////////////////////////////////////////////////////////////
 
 void save_frame_backup() {
 
@@ -683,6 +390,7 @@ void save_frame_backup() {
         y++;
     }
 }
+/////////////////////////////////////////////////////////////////////////////////////
 
 void remove_frame() {
 
@@ -714,11 +422,7 @@ void remove_frame() {
 
     has_frame = false;
 }
-
-
-// --------------------------------------------------
-// SCALE
-// --------------------------------------------------
+/////////////////////////////////////////////////////////////////////////////////////
 
 void scale_image(double factor) {
 
@@ -827,11 +531,7 @@ void scale_image(double factor) {
 
     zoom_level = new_zoom;
 }
-
-
-// --------------------------------------------------
-// CROP
-// --------------------------------------------------
+/////////////////////////////////////////////////////////////////////////////////////
 
 void crop_image(int direction, int amount = 50) {
 
@@ -845,7 +545,6 @@ void crop_image(int direction, int amount = 50) {
 
     if ((direction == 3 || direction == 4) &&
         canvas_h - amount < 100) return;
-
 
     if (direction == 1) {
 
@@ -907,11 +606,7 @@ void crop_image(int direction, int amount = 50) {
 
     clear_zoom_backup();
 }
-
-
-// --------------------------------------------------
-// BORDER
-// --------------------------------------------------
+/////////////////////////////////////////////////////////////////////////////////////
 
 void apply_saved_border() {
 
@@ -936,6 +631,7 @@ void apply_saved_border() {
     color_box(img.W - thickness, 70, img.W, img.H,
               border_r, border_g, border_b);
 }
+/////////////////////////////////////////////////////////////////////////////////////
 
 void add_border(int thickness,
                 unsigned char red,
@@ -954,11 +650,7 @@ void add_border(int thickness,
 
     apply_saved_border();
 }
-
-
-// --------------------------------------------------
-// FRAME
-// --------------------------------------------------
+/////////////////////////////////////////////////////////////////////////////////////
 
 void add_frame(int thickness,
                unsigned char red,
@@ -1034,11 +726,7 @@ void add_frame(int thickness,
         y++;
     }
 }
-
-
-// --------------------------------------------------
-// GRAYSCALE
-// --------------------------------------------------
+/////////////////////////////////////////////////////////////////////////////////////
 
 void grey_image() {
 
@@ -1066,11 +754,7 @@ void grey_image() {
         y++;
     }
 }
-
-
-// --------------------------------------------------
-// TINT
-// --------------------------------------------------
+/////////////////////////////////////////////////////////////////////////////////////
 
 void tint_image(unsigned char tint_red,
                 unsigned char tint_green,
@@ -1105,11 +789,7 @@ void tint_image(unsigned char tint_red,
         y++;
     }
 }
-
-
-// --------------------------------------------------
-// RED EFFECT
-// --------------------------------------------------
+/////////////////////////////////////////////////////////////////////////////////////
 
 void red_image() {
 
@@ -1140,11 +820,7 @@ void red_image() {
         y++;
     }
 }
-
-
-// --------------------------------------------------
-// TEXT
-// --------------------------------------------------
+/////////////////////////////////////////////////////////////////////////////////////
 
 void draw_text(Picture &screen,
                const char *text,
@@ -1198,11 +874,7 @@ void draw_text(Picture &screen,
 
     UnloadImage(label);
 }
-
-
-// --------------------------------------------------
-// MAIN
-// --------------------------------------------------
+/////////////////////////////////////////////////////////////////////////////////////
 
 int main() {
 
@@ -1225,11 +897,6 @@ int main() {
     while (display(img, 60)) {
 
         draw_toolbar();
-
-
-        // ------------------------------------------
-        // TEXT INPUT
-        // ------------------------------------------
 
         if (text_input_active) {
 
@@ -1283,11 +950,6 @@ int main() {
             }
         }
 
-
-        // ------------------------------------------
-        // KEYBOARD
-        // ------------------------------------------
-
         if (!text_mode && !text_input_active) {
 
             if (is_key_pressed('Q')) {
@@ -1304,11 +966,6 @@ int main() {
             }
         }
 
-
-        // ------------------------------------------
-        // MOUSE CLICK
-        // ------------------------------------------
-
         if (is_mouse_left_pressed()) {
 
             Position pos = get_mouse_pos();
@@ -1318,8 +975,6 @@ int main() {
                  << " after " << get_time()
                  << " seconds\n";
 
-
-            // TEXT POSITION
             if (text_mode &&
                 !text_input_active &&
                 pos.y >= 70) {
@@ -1337,8 +992,6 @@ int main() {
                 cout << "Text position selected. Type, then press Enter\n";
             }
 
-
-            // TEXT BUTTON
             else if (pos.x >= 750 && pos.x < 850 &&
                      pos.y >= 0 && pos.y < 35) {
 
@@ -1350,7 +1003,7 @@ int main() {
 
                 cout << "Text mode enabled\n";
             }
-// FILTER BUTTON
+
 else if (pos.x >= 900 && pos.x < 1000 &&
          pos.y >= 30 && pos.y < 65) {
 
@@ -1360,30 +1013,12 @@ else if (pos.x >= 900 && pos.x < 1000 &&
     scale_menu_open = false;
     crop_menu_open = false;
     border_frame_menu_open = false;
-    shape_menu_open = false;
 
     draw_toolbar();
 }
-// SHAPE BUTTON
-            else if (pos.x >= 900 && pos.x < 1000 &&
-                     pos.y >= 0 && pos.y < 35) {
 
-                shape_menu_open = !shape_menu_open;
-
-                stretch_menu_open = false;
-                scale_menu_open = false;
-                crop_menu_open = false;
-                border_frame_menu_open = false;
-                filters_menu_open = false;
-
-                draw_toolbar();
-            }
-
-
-                      // FILTER OPTIONS
             else if (filters_menu_open) {
 
-                // TINT
                 if (pos.x >= 900 && pos.x < 1000 &&
                     pos.y >= 65 && pos.y < 95) {
 
@@ -1392,7 +1027,6 @@ else if (pos.x >= 900 && pos.x < 1000 &&
                     cout << "Tint effect applied\n";
                 }
 
-                // RED
                 else if (pos.x >= 900 && pos.x < 1000 &&
                          pos.y >= 95 && pos.y < 125) {
 
@@ -1401,7 +1035,6 @@ else if (pos.x >= 900 && pos.x < 1000 &&
                     cout << "Red effect applied\n";
                 }
 
-                // GREY
                 else if (pos.x >= 900 && pos.x < 1000 &&
                          pos.y >= 125 && pos.y < 155) {
 
@@ -1411,7 +1044,7 @@ else if (pos.x >= 900 && pos.x < 1000 &&
                 }
 
                 else {
-                    // Clicked outside the filter options
+
                     filters_menu_open = false;
                 }
 
@@ -1419,7 +1052,7 @@ else if (pos.x >= 900 && pos.x < 1000 &&
 
                 draw_toolbar();
             }
-            // SCALE BUTTON
+
             else if (pos.x >= 440 && pos.x < 520 &&
                      pos.y >= 0 && pos.y < 35) {
 
@@ -1428,14 +1061,11 @@ else if (pos.x >= 900 && pos.x < 1000 &&
                 stretch_menu_open = false;
                 crop_menu_open = false;
                 border_frame_menu_open = false;
-                shape_menu_open = false;
                 filters_menu_open = false;
 
                 draw_toolbar();
             }
 
-
-            // CROP BUTTON
             else if (pos.x >= 520 && pos.x < 600 &&
                      pos.y >= 0 && pos.y < 35) {
 
@@ -1444,14 +1074,11 @@ else if (pos.x >= 900 && pos.x < 1000 &&
                 stretch_menu_open = false;
                 scale_menu_open = false;
                 border_frame_menu_open = false;
-                shape_menu_open = false;
                 filters_menu_open = false;
 
                 draw_toolbar();
             }
 
-
-            // BORDER / FRAME BUTTON
             else if (pos.x >= 600 && pos.x < 750 &&
                      pos.y >= 0 && pos.y < 35) {
 
@@ -1460,14 +1087,11 @@ else if (pos.x >= 900 && pos.x < 1000 &&
                 stretch_menu_open = false;
                 scale_menu_open = false;
                 crop_menu_open = false;
-                shape_menu_open = false;
                 filters_menu_open = false;
 
                 draw_toolbar();
             }
 
-
-            // STRETCH OPTIONS
             else if (stretch_menu_open &&
                      pos.y >= 35 && pos.y < 70) {
 
@@ -1524,7 +1148,7 @@ else if (pos.x >= 900 && pos.x < 1000 &&
 
                 draw_toolbar();
             }
-            // STRETCH BUTTON
+
 else if (pos.x >= 350 && pos.x < 440 &&
          pos.y >= 0 && pos.y < 35) {
 
@@ -1533,14 +1157,11 @@ else if (pos.x >= 350 && pos.x < 440 &&
     scale_menu_open = false;
     crop_menu_open = false;
     border_frame_menu_open = false;
-    shape_menu_open = false;
     filters_menu_open = false;
 
     draw_toolbar();
 }
 
-
-            // SCALE OPTIONS
             else if (scale_menu_open &&
                      pos.y >= 35 && pos.y < 70) {
 
@@ -1563,8 +1184,6 @@ else if (pos.x >= 350 && pos.x < 440 &&
                 draw_toolbar();
             }
 
-
-            // CROP OPTIONS
             else if (crop_menu_open &&
                      pos.y >= 35 && pos.y < 70) {
 
@@ -1601,8 +1220,6 @@ else if (pos.x >= 350 && pos.x < 440 &&
                 draw_toolbar();
             }
 
-
-            // BORDER / FRAME OPTIONS
             else if (border_frame_menu_open &&
                      pos.y >= 35 && pos.y < 70) {
 
@@ -1630,66 +1247,6 @@ else if (pos.x >= 350 && pos.x < 440 &&
 
                 draw_toolbar();
             }
-
-
-            // --------------------------------------
-            // SHAPE OPTIONS
-            // --------------------------------------
-
-            else if (shape_menu_open &&
-                     pos.y >= 35 && pos.y < 70) {
-
-                if (pos.x >= 0 && pos.x < 100) {
-
-                    selected_shape = 0;
-
-                    cout << "Brush selected\n";
-                }
-
-                else if (pos.x >= 100 && pos.x < 250) {
-
-                    selected_shape = 1;
-
-                    cout << "Rectangle selected\n";
-                }
-
-                else if (pos.x >= 250 && pos.x < 400) {
-
-                    selected_shape = 2;
-
-                    cout << "Circle selected\n";
-                }
-
-                else if (pos.x >= 400 && pos.x < 550) {
-
-                    selected_shape = 3;
-
-                    cout << "Triangle selected\n";
-                }
-
-                else if (pos.x >= 550 && pos.x < 700) {
-
-                    selected_shape = 4;
-
-                    cout << "Arc selected\n";
-                }
-
-                else if (pos.x >= 700 && pos.x < 850) {
-
-                    selected_shape = 5;
-
-                    cout << "Line selected\n";
-                }
-
-                shape_menu_open = false;
-
-                draw_toolbar();
-            }
-
-
-            // --------------------------------------
-            // SELECT BRUSH COLOR
-            // --------------------------------------
 
             else if (pos.y >= 0 && pos.y < 35 &&
                      pos.x < 350) {
@@ -1743,161 +1300,11 @@ else if (pos.x >= 350 && pos.x < 440 &&
                     brush_blue = 0;
                 }
             }
-
-
-            // --------------------------------------
-            // START DRAWING A SHAPE
-            // --------------------------------------
-
-            else if (pos.y >= 70 &&
-                     selected_shape != 0 &&
-                     !text_mode &&
-                     !text_input_active) {
-
-                shape_start_x = pos.x;
-                shape_start_y = pos.y;
-
-                shape_end_x = pos.x;
-                shape_end_y = pos.y;
-
-                shape_backup = img;
-
-                drawing_shape = true;
-            }
         }
-
-
-        // ------------------------------------------
-        // SHAPE PREVIEW WHILE DRAGGING
-        // ------------------------------------------
-
-        if (drawing_shape &&
-            IsMouseButtonDown(MOUSE_BUTTON_LEFT)) {
-
-            img = shape_backup;
-
-            shape_end_x = GetMouseX();
-            shape_end_y = GetMouseY();
-
-            if (shape_end_y < 70) {
-                shape_end_y = 70;
-            }
-
-            if (selected_shape == 1) {
-
-                rectangle(img,
-                          shape_start_x, shape_start_y,
-                          shape_end_x, shape_end_y,
-                          brush_red, brush_green, brush_blue);
-            }
-
-            else if (selected_shape == 2) {
-
-                draw_circle(img,
-                            shape_start_x, shape_start_y,
-                            shape_end_x, shape_end_y,
-                            brush_red, brush_green, brush_blue);
-            }
-
-            else if (selected_shape == 3) {
-
-                triangle(img,
-                         shape_start_x, shape_start_y,
-                         shape_end_x, shape_end_y,
-                         brush_red, brush_green, brush_blue);
-            }
-
-            else if (selected_shape == 4) {
-
-                arc(img,
-                    shape_start_x, shape_start_y,
-                    shape_end_x, shape_end_y,
-                    brush_red, brush_green, brush_blue);
-            }
-
-            else if (selected_shape == 5) {
-
-                line(img,
-                     shape_start_x, shape_start_y,
-                     shape_end_x, shape_end_y,
-                     brush_red, brush_green, brush_blue);
-            }
-        }
-
-
-        // ------------------------------------------
-        // FINISH SHAPE WHEN MOUSE IS RELEASED
-        // ------------------------------------------
-
-        if (drawing_shape &&
-            IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) {
-
-            img = shape_backup;
-
-            shape_end_x = GetMouseX();
-            shape_end_y = GetMouseY();
-
-            if (shape_end_y < 70) {
-                shape_end_y = 70;
-            }
-
-            if (selected_shape == 1) {
-
-                rectangle(img,
-                          shape_start_x, shape_start_y,
-                          shape_end_x, shape_end_y,
-                          brush_red, brush_green, brush_blue);
-            }
-
-            else if (selected_shape == 2) {
-
-                draw_circle(img,
-                            shape_start_x, shape_start_y,
-                            shape_end_x, shape_end_y,
-                            brush_red, brush_green, brush_blue);
-            }
-
-            else if (selected_shape == 3) {
-
-                triangle(img,
-                         shape_start_x, shape_start_y,
-                         shape_end_x, shape_end_y,
-                         brush_red, brush_green, brush_blue);
-            }
-
-            else if (selected_shape == 4) {
-
-                arc(img,
-                    shape_start_x, shape_start_y,
-                    shape_end_x, shape_end_y,
-                    brush_red, brush_green, brush_blue);
-            }
-
-            else if (selected_shape == 5) {
-
-                line(img,
-                     shape_start_x, shape_start_y,
-                     shape_end_x, shape_end_y,
-                     brush_red, brush_green, brush_blue);
-            }
-
-            drawing_shape = false;
-
-            clear_zoom_backup();
-
-            cout << "Shape completed\n";
-        }
-
-
-        // ------------------------------------------
-        // BRUSH DRAWING
-        // ------------------------------------------
 
         if (is_mouse_left_down() &&
             !text_mode &&
-            !text_input_active &&
-            !drawing_shape &&
-            selected_shape == 0) {
+            !text_input_active) {
 
             Position pos = get_mouse_pos();
 
@@ -1935,9 +1342,4 @@ else if (pos.x >= 350 && pos.x < 440 &&
 
     return 0;
 }
-
-/*
-Build and run on Windows:
-g++ paint.cpp helper.cpp -o paint_app.exe -IC:/raylib/raylib/src -LC:/raylib/raylib/src -lraylib -lopengl32 -lgdi32 -lwinmm
-./paint_app.exe
-*/
+/////////////////////////////////////////////////////////////////////////////////////

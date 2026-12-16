@@ -2,7 +2,7 @@
 #define PICTURE_H
 
 struct Picture {
-    unsigned char pic[1080][1920][3];
+    unsigned char pic[1000][1000][3];
     int W;
     int H;
 };
