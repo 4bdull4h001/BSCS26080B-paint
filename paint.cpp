@@ -1,4 +1,3 @@
-
 #include "picture.h"
 #include "helper.h"
 #include <iostream>
@@ -1207,7 +1206,7 @@ void draw_text(Picture &screen,
 
 int main() {
 
-    img.W = 1920;
+    img.W = 1280;
     img.H = 720;
 
     unsigned char brush_red = 0;
@@ -1525,6 +1524,20 @@ else if (pos.x >= 900 && pos.x < 1000 &&
 
                 draw_toolbar();
             }
+            // STRETCH BUTTON
+else if (pos.x >= 350 && pos.x < 440 &&
+         pos.y >= 0 && pos.y < 35) {
+
+    stretch_menu_open = !stretch_menu_open;
+
+    scale_menu_open = false;
+    crop_menu_open = false;
+    border_frame_menu_open = false;
+    shape_menu_open = false;
+    filters_menu_open = false;
+
+    draw_toolbar();
+}
 
 
             // SCALE OPTIONS
@@ -1533,14 +1546,14 @@ else if (pos.x >= 900 && pos.x < 1000 &&
 
                 if (pos.x >= 0 && pos.x < 100) {
 
-                    scale_image(1.1);
+                    scale_image(1.3);
 
                     cout << "Scale increased\n";
                 }
 
                 else if (pos.x >= 100 && pos.x < 200) {
 
-                    scale_image(1.0 / 1.1);
+                    scale_image(1.0 / 1.3);
 
                     cout << "Scale decreased\n";
                 }
