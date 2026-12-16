@@ -48,7 +48,6 @@ void grey(Picture &p)
     }
 }
 /////////////////////////////////////////////////////////////////////////////////////
-
 void red(Picture &p)
 {
     int y = 0;
@@ -67,7 +66,6 @@ void red(Picture &p)
     }
 }
 /////////////////////////////////////////////////////////////////////////////////////
-
 bool stretch_menu_open = false;
 bool scale_menu_open = false;
 bool crop_menu_open = false;
@@ -95,8 +93,8 @@ int text_x = 0;
 int text_y = 0;
 int text_length = 0;
 
-const int MAX_H = 1280;
-const int MAX_W = 720;
+const int MAX_H = 1000;
+const int MAX_W = 1000;
 
 vector<unsigned char> original_canvas;
 int original_w = 0;
@@ -343,8 +341,8 @@ void fill_new_area(int old_w, int old_h) {
 void change_font(int i, int &width, int &height) {
 
     if (i == 1) {
-        width = 1280;
-        height = 720;
+        width = 1000;
+        height = 1000;
     }
     else if (i == 2) {
         width = 1200;
@@ -755,7 +753,6 @@ void grey_image() {
     }
 }
 /////////////////////////////////////////////////////////////////////////////////////
-
 void tint_image(unsigned char tint_red,
                 unsigned char tint_green,
                 unsigned char tint_blue) {
@@ -878,8 +875,8 @@ void draw_text(Picture &screen,
 
 int main() {
 
-    img.W = 1280;
-    img.H = 720;
+    img.W = 800;
+    img.H = 800;
 
     unsigned char brush_red = 0;
     unsigned char brush_green = 0;
